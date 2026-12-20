@@ -700,7 +700,7 @@ header .actions{gap:8px}
   <a class="fmail" href="mailto:vncode26@gmail.com">vncode26@gmail.com</a>
   <div class="fcopy">© 2026 VN CODE 01. All rights reserved.</div>
 </footer>
-<div class="ver">VN CODE 01 · v66</div>
+<div class="ver">VN CODE 01 · v67</div>
 <script>
 // તમારા Admin Account નો User UID અહીં મૂકો (Firebase > Authentication > Users). ખાલી હોય ત્યાં સુધી Admin પેજ બંધ રહે.
 const ADMIN_UID = "9GNIaRYUiwVN5nBLRvr34i496XJ3";
@@ -847,6 +847,7 @@ function renderCart(){
         : `Add <em>${left}</em> more to get 1 FREE`) + `<div class="bar"><i style="width:${pct}%"></i></div>`;
   $("cartItems").innerHTML = cart.map((id,i) => {
     const t = byId(id);
+    if(!t) return "";
     const isFree = couponOn ? (i >= n - free) : (freeCode ? i === 0 : false);
     return `<div class="item">
       <div class="mini" style="background:linear-gradient(160deg,${COLORS[t.cat]},#000)">${ICONS[t.cat]}</div>
@@ -2044,11 +2045,12 @@ async function loadTemplates(){
       const d = await r.json();
       const all = (d.documents || []).map(tplFromDoc).filter(t => t.id);
       window.ALL_TPL = all;
-      TEMPLATES.splice(0, TEMPLATES.length, ...all.filter(t => t.active !== false));
-      ok = true;
+      const live = all.filter(t => t.active !== false);
+      if(live.length){ TEMPLATES.splice(0, TEMPLATES.length, ...live); ok = true; }
+      else { window.ALL_TPL = STARTER.map(t => Object.assign({active: true}, t)); }
     }
   }catch(e){}
-  if(!ok && !window.ALL_TPL){       // Database પહોંચે નહીં તો શરૂઆતની યાદી
+  if(!ok && (!window.ALL_TPL || !window.ALL_TPL.length) || (ok === false && !TEMPLATES.length)){       // Database પહોંચે નહીં કે ખાલી હોય તો શરૂઆતની યાદી
     window.ALL_TPL = STARTER.map(t => Object.assign({active: true}, t));
     TEMPLATES.splice(0, TEMPLATES.length, ...STARTER);
   }
